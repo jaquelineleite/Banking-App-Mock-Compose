@@ -1,18 +1,21 @@
-AUTH_A = {"Authorization": f"Bearer {'a' * 32}"}
-AUTH_B = {"Authorization": f"Bearer {'b' * 32}"}
+def autorizacao(token):
+    return {"Authorization": f"Bearer {token}"}
 
 
-def test_rejeita_propriedade_de_saldo_no_corpo_sem_mover_dinheiro(client):
+def test_rejeita_propriedade_de_saldo_no_corpo_sem_mover_dinheiro(client, tokens):
     def saldos():
         return [
-            client.get(f"/contas/conta-{conta}", headers=headers).json()["saldo_centavos"]
-            for conta, headers in [("a", AUTH_A), ("b", AUTH_B)]
+            client.get(
+                f"/contas/{conta}",
+                headers=autorizacao(token),
+            ).json()["saldo_centavos"]
+            for conta, token in tokens.items()
         ]
 
     antes = saldos()
     resposta = client.post(
         "/transferencias",
-        headers=AUTH_A,
+        headers=autorizacao(tokens["conta-a"]),
         json={
             "origem": "conta-a",
             "destino": "conta-b",
