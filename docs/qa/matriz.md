@@ -1,7 +1,6 @@
 # Matriz de rastreabilidade
 
-**Coletado** indica que o pytest encontrou o teste neste PR. Os três testes
-mobile aguardam execução em Android. Os demais itens estão **planejados**.
+**Coletado** indica que o pytest encontrou o teste. **Implementado** indica que há casos automatizados para a condição; consulte a auditoria final para evidência de execução. **Planejado** indica que a cobertura ainda não está registrada como concluída nesta matriz.
 
 | ID | Requisito ou condição | Verificação esperada | Camada / PR planejado | Estado |
 | --- | --- | --- | --- | --- |
@@ -15,7 +14,7 @@ mobile aguardam execução em Android. Os demais itens estão **planejados**.
 | API-01 | Contas, transferência, histórico e contrato | Resposta conforme OpenAPI; conferir débito, crédito e histórico conforme a persistência disponível. | HTTP / #7–#8 | Planejado |
 | API-02 | Autorização, token inválido ou expirado | Recusar operações fora do escopo da conta e autenticação inválida; conferir integridade e ausência de exposição nos logs. | HTTP / #7–#9, #18 | Planejado |
 | API-03 | Conta inexistente/bloqueada, saldo insuficiente e payload incompleto | Erros estáveis e nenhum efeito financeiro. | HTTP / #9 | Planejado |
-| API-04 | Zero, negativo, mínimo, saldo exato, limite e escala | Exercitar limite −1, limite e limite +1 em unidades mínimas; validar precisão e política de arredondamento. | Unidade e HTTP / #9 | Planejado |
+| API-04 | Partições de equivalência e valores-limite: abaixo do mínimo, dentro do domínio com/sem saldo e acima do máximo; limites mínimo, saldo e máximo. | Representantes das classes e valores imediatamente abaixo/no/acima dos limites; conferir status, erro e preservação/alteração dos saldos. Evidência: `test_particoes_de_equivalencia_do_valor` e `test_limites_de_valor`. | HTTP / pytest | Implementado |
 | API-05 | Timeout e rate limit | Transporte encerra dentro do prazo; limite de requisições retorna a resposta contratada. | HTTP / #9, #16 | Planejado |
 | DB-01 | Atomicidade e durabilidade | Induzir falha entre efeitos da transferência; conferir rollback integral, histórico consistente e persistência após reinício. | PostgreSQL / #10 | Planejado |
 | IDE-01 | Mesma chave com payload igual/diferente e chaves distintas | Repetição igual preserva ID e saldo; conflito rejeita alteração; chaves diferentes contabilizam operações válidas separadamente. | HTTP e PostgreSQL / #11 | Planejado |

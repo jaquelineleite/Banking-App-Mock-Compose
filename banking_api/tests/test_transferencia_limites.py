@@ -12,6 +12,34 @@ def consultar_saldos(api, tokens):
 
 
 @pytest.mark.parametrize(
+    ("valor", "particao", "status", "erro"),
+    [
+        pytest.param(0, "abaixo do mínimo", 422, "greater_than_equal", id="fora-do-minimo"),
+        pytest.param(250, "dentro do domínio e coberto pelo saldo", 201, None, id="valor-com-saldo"),
+        pytest.param(15_000, "dentro do domínio, acima do saldo", 409, "saldo_insuficiente", id="valor-sem-saldo"),
+        pytest.param(1_000_000_001, "acima do máximo", 422, "less_than_equal", id="fora-do-maximo"),
+    ],
+)
+def test_particoes_de_equivalencia_do_valor(api, tokens, valor, particao, status, erro):
+    origem, destino = consultar_saldos(api, tokens)
+
+    resposta = api.transferir(DADOS_VALIDOS | {"valor_centavos": valor}, tokens["conta-a"])
+
+    assert resposta.status_code == status, f"Partição testada: {particao}"
+    if status == 201:
+        assert resposta.json()["valor_centavos"] == valor
+        assert consultar_saldos(api, tokens) == (origem - valor, destino + valor)
+    elif status == 409:
+        assert resposta.json() == {"detail": erro}
+        assert consultar_saldos(api, tokens) == (origem, destino)
+    else:
+        detalhe, = resposta.json()["detail"]
+        assert detalhe["loc"] == ["body", "valor_centavos"]
+        assert detalhe["type"] == erro
+        assert consultar_saldos(api, tokens) == (origem, destino)
+
+
+@pytest.mark.parametrize(
     ("campo", "alteracao", "tipo"),
     [
         pytest.param("origem", {}, "missing", id="sem-origem"),
