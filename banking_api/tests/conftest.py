@@ -1,4 +1,5 @@
 import os
+import secrets
 from uuid import uuid4
 
 import psycopg
@@ -14,7 +15,10 @@ from banking_api.tests.api_client import BankingApiClient
 
 @pytest.fixture
 def tokens(monkeypatch):
-    tokens = {"conta-a": "a" * 32, "conta-b": "b" * 32}
+    tokens = {
+        "conta-a": secrets.token_urlsafe(32),
+        "conta-b": secrets.token_urlsafe(32),
+    }
     monkeypatch.setenv("BANKING_LAB_TOKEN_A", tokens["conta-a"])
     monkeypatch.setenv("BANKING_LAB_TOKEN_B", tokens["conta-b"])
     return tokens
