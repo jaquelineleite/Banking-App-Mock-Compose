@@ -13,9 +13,16 @@ Na raiz do projeto, com Python 3.12, Docker e PowerShell:
 py -3.12 -m venv .venv
 $python = ".\.venv\Scripts\python.exe"
 & $python -m pip install -r banking_api/requirements-test.txt
-docker run --name banking-lab-pg -d -p 127.0.0.1:5432:5432 -e POSTGRES_USER=banking -e POSTGRES_PASSWORD=banking-local -e POSTGRES_DB=banking postgres:16
-docker exec banking-lab-pg pg_isready -U banking -d banking
-$env:BANKING_DATABASE_URL = "postgresql://banking:banking-local@127.0.0.1:5432/banking"
+$pgContainer = "banking-lab-pg-" + [guid]::NewGuid().ToString("N").Substring(0, 8)
+$pgPassword = [guid]::NewGuid().ToString("N")
+docker run --name $pgContainer -d `
+  -p 127.0.0.1::5432 `
+  -e POSTGRES_USER=banking `
+  -e POSTGRES_PASSWORD=$pgPassword `
+  -e POSTGRES_DB=banking `
+  postgres:16
+$pgPort = (docker port $pgContainer 5432/tcp).Split(":")[-1].Trim()
+$env:BANKING_DATABASE_URL = "postgresql://banking:${pgPassword}@127.0.0.1:${pgPort}/banking"
 $env:BANKING_TEST_DATABASE_URL = $env:BANKING_DATABASE_URL
 & $python -m banking_api.database
 & $python -m pytest banking_api/tests -q
@@ -25,8 +32,10 @@ $env:BANKING_LAB_TOKEN_B = & $python -c "import secrets; print(secrets.token_url
 & $python -m uvicorn banking_api.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Aguarde o `pg_isready` indicar que o banco aceita conexões antes de
-rodar a migração. As credenciais acima são apenas para o laboratório local.
+A senha do banco e os tokens são gerados na sessão local e não precisam
+ser gravados no repositório. Aguarde o `pg_isready` indicar que o banco
+aceita conexões antes de rodar a migração. Use esse ambiente apenas para
+o laboratório e mantenha o serviço em localhost.
 
 A página [Swagger UI](http://127.0.0.1:8000/docs) permite autorizar com o
 token de uma conta e experimentar as rotas. O [OpenAPI em JSON](http://127.0.0.1:8000/openapi.json)
@@ -52,8 +61,7 @@ Exemplo de corpo de transferência com o token da conta A:
 - `503` para falha de armazenamento.
 
 Os tokens são de laboratório, distintos, vinculados a uma conta e fornecidos
-por variáveis de ambiente. Use somente dados fictícios e mantenha o serviço
-em localhost. O débito, o crédito e o comprovante são gravados na mesma
+por variáveis de ambiente. O débito, o crédito e o comprovante são gravados na mesma
 transação do PostgreSQL, com bloqueio das duas contas na ordem do ID.
 Idempotência, integração Android e testes de concorrência ficam para
 as etapas seguintes.
