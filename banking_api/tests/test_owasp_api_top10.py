@@ -6,7 +6,7 @@ def test_rejeita_propriedade_de_saldo_no_corpo_sem_mover_dinheiro(client, tokens
     def saldos():
         return [
             client.get(
-                f"/contas/{conta.removeprefix('conta-')}",
+                f"/contas/{conta}",
                 headers=autorizacao(token),
             ).json()["saldo_centavos"]
             for conta, token in tokens.items()
