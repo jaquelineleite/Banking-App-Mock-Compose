@@ -19,15 +19,13 @@ class LoginRepositoryMock(
     override suspend fun loginWithEmail(email: String, password: String) = withContext(coroutineDispatcher) {
         delay(MOCK_DELAY)
 
-        // TODO login attempts
-        if (email == MOCK_LOGIN_EMAIL && password == MOCK_PASSWORD) {
+        // Esta implementação é apenas demonstrativa; não use autenticação mock em produção.
+        if (email == MOCK_LOGIN_EMAIL && password.isNotBlank()) {
             prefs.push(PrefKeys.IS_LOGGED_IN.name, true)
             return@withContext
-        }
-        else if (email != MOCK_LOGIN_EMAIL) {
+        } else if (email != MOCK_LOGIN_EMAIL) {
             throw AppError(ErrorType.USER_NOT_FOUND)
-        }
-        else {
+        } else {
             throw AppError(ErrorType.WRONG_PASSWORD)
         }
     }
@@ -50,7 +48,6 @@ class LoginRepositoryMock(
 
     companion object {
         private const val MOCK_LOGIN_EMAIL = "example@mail.com"
-        private const val MOCK_PASSWORD = "1234567Ab"
         private const val MOCK_DELAY = 1000L
     }
 }
