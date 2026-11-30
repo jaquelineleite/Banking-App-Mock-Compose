@@ -17,7 +17,7 @@ def autorizacao(token):
 def saldos(client, tokens):
     return [
         client.get(
-            f"/contas/{conta.removeprefix('conta-')}",
+            f"/contas/{conta}",
             headers=autorizacao(token),
         ).json()["saldo_centavos"]
         for conta, token in tokens.items()
