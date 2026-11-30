@@ -1,4 +1,5 @@
-from banking_api.tests.test_api import AUTH_A, AUTH_B
+AUTH_A = {"Authorization": f"Bearer {'a' * 32}"}
+AUTH_B = {"Authorization": f"Bearer {'b' * 32}"}
 
 
 def test_rejeita_propriedade_de_saldo_no_corpo_sem_mover_dinheiro(client):
