@@ -96,10 +96,7 @@ def solicitar(api, tokens, valor):
 def conferir_evento(topico_kafka, postgres_dsn, resposta):
     assert resposta.status_code == 201
     comprovante = resposta.json()
-    consumidor, topico = topico_kafka
-    assert estado_outbox(postgres_dsn) == [
-        (UUID(comprovante["id"]), "publicado", 1, topico)
-    ]
+    consumidor, _ = topico_kafka
     mensagem = ler_evento(consumidor)
     assert mensagem.key() == b"conta-a"
     evento = json.loads(mensagem.value())
@@ -114,6 +111,14 @@ def conferir_evento(topico_kafka, postgres_dsn, resposta):
         assert banco.execute(
             "SELECT id, origem, destino, valor_centavos FROM transferencias"
         ).fetchall() == [(UUID(comprovante["id"]), "conta-a", "conta-b", 250)]
+
+
+@then("a outbox registra o evento publicado na primeira tentativa")
+def conferir_publicacao_direta(topico_kafka, postgres_dsn, resposta):
+    _, topico = topico_kafka
+    assert estado_outbox(postgres_dsn) == [
+        (UUID(resposta.json()["id"]), "publicado", 1, topico)
+    ]
 
 
 @then("a API rejeita a transferência e o tópico permanece vazio")
