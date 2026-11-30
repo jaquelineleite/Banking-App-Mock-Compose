@@ -33,13 +33,17 @@ def test_lista_e_consulta_apenas_contas_proprias(client, tokens):
     assert client.get("/contas/conta-b", headers=headers_a).status_code == 404
 
 
-def test_requer_token_valido(client, tokens):
-    headers_invalidos = [{}, autorizacao(f"{tokens['conta-a']}-invalido")]
-    for headers in headers_invalidos:
-        resposta = client.get("/contas", headers=headers)
-        assert resposta.status_code == 401
-        assert resposta.headers["WWW-Authenticate"] == "Bearer"
-        assert client.post("/transferencias", headers=headers, json=ENVIO).status_code == 401
+@pytest.mark.parametrize("tipo_token", ["ausente", "invalido"])
+def test_requer_token_valido(client, tokens, tipo_token):
+    headers = (
+        {}
+        if tipo_token == "ausente"
+        else autorizacao(f"{tokens['conta-a']}-invalido")
+    )
+    resposta = client.get("/contas", headers=headers)
+    assert resposta.status_code == 401
+    assert resposta.headers["WWW-Authenticate"] == "Bearer"
+    assert client.post("/transferencias", headers=headers, json=ENVIO).status_code == 401
     assert saldos(client, tokens) == [10_000, 5_000]
 
 
