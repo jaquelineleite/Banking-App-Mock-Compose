@@ -18,12 +18,16 @@ keystore.properties
 .cxx
 local.properties
 
+# Arquivos locais com variáveis ou credenciais
+.env
+.env.*
+!.env.example
+
 # Python e pytest
 __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
-.pytest_cache
 
 # Relatorios de testes gerados
 qa_mobile/reports/
