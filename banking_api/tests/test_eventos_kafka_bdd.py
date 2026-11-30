@@ -96,7 +96,10 @@ def solicitar(api, tokens, valor):
 def conferir_evento(topico_kafka, postgres_dsn, resposta):
     assert resposta.status_code == 201
     comprovante = resposta.json()
-    consumidor, _ = topico_kafka
+    consumidor, topico = topico_kafka
+    assert estado_outbox(postgres_dsn) == [
+        (UUID(comprovante["id"]), "publicado", 1, topico)
+    ]
     mensagem = ler_evento(consumidor)
     assert mensagem.key() == b"conta-a"
     evento = json.loads(mensagem.value())

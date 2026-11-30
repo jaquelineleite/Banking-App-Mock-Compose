@@ -5,6 +5,7 @@ Funcionalidade: Eventos de transferência
     Dado um tópico Kafka isolado
     Quando solicito uma transferência de 250 centavos com mensageria habilitada
     Então o evento consumido corresponde ao comprovante persistido
+    E a outbox registra o evento publicado na primeira tentativa
 
   Cenário: Saldo insuficiente não gera evento
     Dado um tópico Kafka isolado

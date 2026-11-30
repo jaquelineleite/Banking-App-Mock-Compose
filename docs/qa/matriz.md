@@ -16,6 +16,7 @@
 | API-03 | Conta inexistente/bloqueada, saldo insuficiente e payload incompleto | Erros estáveis e nenhum efeito financeiro. | HTTP / #9 | Planejado |
 | API-04 | Partições de equivalência e valores-limite: abaixo do mínimo, dentro do domínio com/sem saldo e acima do máximo; limites mínimo, saldo e máximo. | Representantes das classes e valores imediatamente abaixo/no/acima dos limites; conferir status, erro e preservação/alteração dos saldos. Evidência: `test_particoes_de_equivalencia_do_valor` e `test_limites_de_valor`. | HTTP / pytest | Implementado |
 | API-05 | Timeout e rate limit | Transporte encerra dentro do prazo; limite de requisições retorna a resposta contratada. | HTTP / #9, #16 | Planejado |
+| API-06 | Regras combinadas da transferência: autenticação, titularidade, destino, valor e saldo. | Sete regras R1–R7; conferir resultado e invariantes dos saldos. Evidência: `test_tabela_de_decisao_da_transferencia`. | HTTP / pytest | Implementado |
 | DB-01 | Atomicidade e durabilidade | Induzir falha entre efeitos da transferência; conferir rollback integral, histórico consistente e persistência após reinício. | PostgreSQL / #10 | Planejado |
 | IDE-01 | Mesma chave com payload igual/diferente e chaves distintas | Repetição igual preserva ID e saldo; conflito rejeita alteração; chaves diferentes contabilizam operações válidas separadamente. | HTTP e PostgreSQL / #11 | Planejado |
 | IDE-02 | Timeout após commit | Retry devolve o resultado persistido; verificar uma movimentação e um débito. | HTTP e PostgreSQL / #11 | Planejado |
@@ -23,6 +24,7 @@
 | KAF-01 | Publicação, consumo, contrato e ordenação por chave | Validar schema/versionamento, chave, correlação e ordem na mesma partição. | PostgreSQL e Kafka / #13–#14 | Planejado |
 | KAF-02 | Duplicidade, reinicialização e replay | Reiniciar após efeito e antes do commit do offset; reprocessar e observar apenas um efeito por evento. | Kafka e consumidor / #14 | Planejado |
 | KAF-03 | Broker indisponível e consistência do outbox | Comparar estado da transferência e outbox; restaurar broker, reconciliar evento publicado e efeito persistido. | PostgreSQL e Kafka / #13, #15 | Planejado |
+| KAF-04 | Ciclo de vida e estados terminais da outbox | Cobrir pendente→publicado, pendente→pendente, pendente→DLQ e não reprocessamento de estados terminais. | PostgreSQL e Kafka / pytest | Implementado |
 | RES-01 | Falha transitória e permanente | Retry limitado na transitória; DLQ e reprocessamento controlado na permanente; serviço recupera após retorno da dependência. | HTTP e Kafka / #15 | Planejado |
 | PERF-01 | Carga e estresse | Medir p95/p99, throughput e erros com massa e ambiente identificados; validar SLO definido e consistência pós-carga. | Serviço real / #16 | Planejado |
 | CI-01 | Repetibilidade, segurança dos artefatos e evidência | Gates por camada com resultados publicados, sem dados sensíveis; correlacionar falhas com identificador sintético. | CI / #17–#18 | Planejado |
