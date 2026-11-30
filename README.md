@@ -35,6 +35,7 @@ Se o aplicativo pedir um QR Code, use o código gerado em **Profile** ou a [imag
 
 - [Estratégia de testes](docs/qa/estrategia.md)
 - [Matriz de rastreabilidade](docs/qa/matriz.md)
+- [Guia CTFL: particionamento de equivalência e valores-limite](docs/qa/particionamento-e-valores-limite.md)
 - [Auditoria final, evidências e limites da validação](docs/qa/auditoria-final.md)
 
 ## Sobre o aplicativo Android
