@@ -115,7 +115,6 @@ def test_configuracao_recusa_tokens_ausentes_ou_iguais(monkeypatch):
         create_app()
 
 
-
 @pytest.mark.parametrize(
     "authorization",
     [
