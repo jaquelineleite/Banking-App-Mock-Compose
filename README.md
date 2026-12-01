@@ -38,6 +38,7 @@ Se o aplicativo pedir um QR Code, use o código gerado em **Profile** ou a [imag
 - [Guia CTFL: particionamento de equivalência e valores-limite](docs/qa/particionamento-e-valores-limite.md)
 - [Guia CTFL: tabela de decisão e transição de estados](docs/qa/tabela-decisao-e-transicao-estados.md)
 - [Guia CTFL: cobertura de instruções e ramos](docs/qa/cobertura-instrucoes-e-ramos.md)
+- [Guia: técnicas baseadas em experiência](docs/qa/tecnicas-baseadas-em-experiencia.md)
 - [Auditoria final, evidências e limites da validação](docs/qa/auditoria-final.md)
 
 ## Sobre o aplicativo Android

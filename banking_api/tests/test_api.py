@@ -113,3 +113,25 @@ def test_configuracao_recusa_tokens_ausentes_ou_iguais(monkeypatch):
     monkeypatch.setenv(ENV_B, token_de_teste)
     with pytest.raises(RuntimeError, match=ENV_B):
         create_app()
+
+
+@pytest.mark.parametrize(
+    "authorization",
+    [
+        pytest.param("Basic abc123", id="esquema-basic"),
+        pytest.param("Token abc123", id="esquema-desconhecido"),
+        pytest.param("Bearer", id="bearer-sem-credencial"),
+    ],
+)
+def test_rejeita_esquema_ou_credencial_malformada(client, tokens, authorization):
+    saldos_antes = saldos(client, tokens)
+
+    resposta = client.post(
+        "/transferencias",
+        headers={"Authorization": authorization},
+        json=ENVIO,
+    )
+
+    assert resposta.status_code == 401
+    assert resposta.headers["WWW-Authenticate"] == "Bearer"
+    assert saldos(client, tokens) == saldos_antes
