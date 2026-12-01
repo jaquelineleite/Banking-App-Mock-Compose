@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade
 
-**Coletado** indica que o pytest encontrou o teste. **Implementado** indica que há casos automatizados para a condição; consulte a auditoria final para evidência de execução. **Planejado** indica que a cobertura ainda não está registrada como concluída nesta matriz.
+**Coletado** indica que o pytest encontrou o teste. **Implementado** indica que há casos automatizados para a condição; consulte a auditoria final para evidência de execução. **Planejado** indica que a cobertura ainda não está registrada como concluída nesta matriz. **Documentado** indica que há charter ou checklist preparado, sem evidência de sessão exploratória executada.
 
 | ID | Requisito ou condição | Verificação esperada | Camada / PR planejado | Estado |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,8 @@
 | KAF-03 | Broker indisponível e consistência do outbox | Comparar estado da transferência e outbox; restaurar broker, reconciliar evento publicado e efeito persistido. | PostgreSQL e Kafka / #13, #15 | Planejado |
 | KAF-04 | Ciclo de vida e estados terminais da outbox | Cobrir pendente→publicado, pendente→pendente, pendente→DLQ e não reprocessamento de estados terminais. | PostgreSQL e Kafka / pytest | Implementado |
 | WB-01 | Instruções e ramos do módulo de API | Medir instruções e os dois resultados dos ramos; revisar caminhos descobertos e evidências automatizadas. | pytest-cov / CI | Implementado |
+| EXP-01 | Esquema de autorização incorreto ou credencial Bearer incompleta | Responder 401 com desafio Bearer e preservar os dois saldos. Evidência: `test_rejeita_esquema_ou_credencial_malformada`. | HTTP / pytest / #4 | Implementado |
+| EXP-02 | Exploração de combinações de falhas na transferência | Charter timeboxed e checklist para sondar combinações, observar resultados e registrar sessões sem confundir roteiro com execução. | Teste exploratório / docs / #4 | Documentado |
 | RES-01 | Falha transitória e permanente | Retry limitado na transitória; DLQ e reprocessamento controlado na permanente; serviço recupera após retorno da dependência. | HTTP e Kafka / #15 | Planejado |
 | PERF-01 | Carga e estresse | Medir p95/p99, throughput e erros com massa e ambiente identificados; validar SLO definido e consistência pós-carga. | Serviço real / #16 | Planejado |
 | CI-01 | Repetibilidade, segurança dos artefatos e evidência | Gates por camada com resultados publicados, sem dados sensíveis; correlacionar falhas com identificador sintético. | CI / #17–#18 | Planejado |
