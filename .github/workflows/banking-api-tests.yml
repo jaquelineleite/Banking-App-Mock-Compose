@@ -56,7 +56,10 @@ jobs:
         env:
           BANKING_TEST_KAFKA_BOOTSTRAP_SERVERS: localhost:9092
           BANKING_TEST_DATABASE_URL: postgresql://banking:${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:${{ job.services.postgres.ports[5432] }}/banking_test
-        run: python -m pytest banking_api/tests -q --junitxml=reports/banking-api-junit.xml
+        run: >-
+          python -m pytest banking_api/tests -q --junitxml=reports/banking-api-junit.xml
+          --cov=banking_api.main --cov-branch --cov-report=term-missing
+          --cov-report=xml:reports/coverage.xml --cov-report=html:reports/coverage-html
 
       - name: Publicar relatório JUnit
         if: ${{ !cancelled() && (steps.pytest.outcome == 'success' || steps.pytest.outcome == 'failure') }}
@@ -64,6 +67,16 @@ jobs:
         with:
           name: banking-api-junit
           path: reports/banking-api-junit.xml
+          if-no-files-found: error
+
+      - name: Publicar cobertura de instruções e ramos
+        if: ${{ !cancelled() && (steps.pytest.outcome == 'success' || steps.pytest.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: banking-api-coverage
+          path: |
+            reports/coverage.xml
+            reports/coverage-html/
           if-no-files-found: error
 
       - name: Medir performance da API HTTP
