@@ -40,6 +40,7 @@ Se o aplicativo pedir um QR Code, use o código gerado em **Profile** ou a [imag
 - [Guia CTFL: cobertura de instruções e ramos](docs/qa/cobertura-instrucoes-e-ramos.md)
 - [Guia: técnicas baseadas em experiência](docs/qa/tecnicas-baseadas-em-experiencia.md)
 - [Guia: abordagens colaborativas e ATDD](docs/qa/abordagens-colaborativas-atdd.md)
+- [Guia: testes de mutação](docs/qa/testes-de-mutacao.md)
 - [Auditoria final, evidências e limites da validação](docs/qa/auditoria-final.md)
 
 ## Sobre o aplicativo Android

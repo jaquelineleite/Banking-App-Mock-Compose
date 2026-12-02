@@ -35,3 +35,6 @@ qa_mobile/reports/
 # Arquivos temporarios de depuracao
 *.hprof
 dashboard.xml
+
+# Cache local do mutmut
+.mutmut-cache/
