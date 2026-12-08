@@ -60,3 +60,7 @@ Consulte a arquitetura, a demonstração e a referência de design na [documenta
 ## Segurança
 
 [Arquitetura de segurança e limites do laboratório](docs/qa/arquitetura-de-seguranca.md).
+
+## Matriz de qualidade
+
+[Consultar a matriz e as evidências](docs/qa/matriz-consolidada-de-qualidade.md).
