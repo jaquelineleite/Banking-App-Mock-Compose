@@ -56,3 +56,7 @@ Consulte a arquitetura, a demonstração e a referência de design na [documenta
 ## Operação
 
 [Runbook operacional](docs/qa/runbook.md).
+
+## Segurança
+
+[Arquitetura de segurança e limites do laboratório](docs/qa/arquitetura-de-seguranca.md).
