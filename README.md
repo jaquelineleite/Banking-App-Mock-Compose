@@ -48,3 +48,7 @@ Se o aplicativo pedir um QR Code, use o código gerado em **Profile** ou a [imag
 O aplicativo demonstrativo simula operações bancárias como consulta de saldo, gerenciamento de cartões e histórico de transações. Ele usa Jetpack Compose e organiza o código em camadas de dados, domínio e interface. Os dados bancários são simulados na camada de dados, com persistência local para cartões e transações.
 
 Consulte a arquitetura, a demonstração e a referência de design na [documentação do aplicativo original](https://github.com/alexandr7035/Banking-App-Mock-Compose#readme).
+
+## Decisões de arquitetura
+
+[ADRs do projeto](docs/adr/README.md).
