@@ -52,3 +52,7 @@ Consulte a arquitetura, a demonstração e a referência de design na [documenta
 ## Decisões de arquitetura
 
 [ADRs do projeto](docs/adr/README.md).
+
+## Operação
+
+[Runbook operacional](docs/qa/runbook.md).
