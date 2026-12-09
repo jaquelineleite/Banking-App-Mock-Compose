@@ -23,3 +23,22 @@ Execute cada comando em ambiente descartável de teste, com seus serviços dispo
 | CI vermelho | Abra o primeiro passo com erro no [workflow](../../.github/workflows/banking-api-tests.yml). Consulte os artefatos JUnit, cobertura, performance ou mutação conforme a etapa. Confira o Quality Gate para o resultado do job dependente. |
 
 Ao investigar evento atrasado, preserve a transferência original. Republicação pode produzir duplicatas Kafka e o consumidor precisa lidar com essa possibilidade. Para reverter código já integrado, proponha um PR de reversão e valide migrações e compatibilidade em banco isolado antes de reutilizar dados existentes. Registre commit, comprovante, estado e logs redigidos. Consulte os [ADRs](../adr/README.md) para o contexto da outbox.
+
+## Inicialização e evidências locais
+
+Consulte o [guia da API](../../banking_api/README.md) para provisionar PostgreSQL 16, configurar os tokens de laboratório e iniciar o Kafka quando o fluxo de eventos estiver em teste. Em um terminal com as variáveis da API já configuradas, aplique as migrações e inicie o serviço. O exemplo usa a porta 3000 para a execução no Codex.
+
+```bash
+python -m banking_api.database
+python -m uvicorn banking_api.main:create_app --factory --host 127.0.0.1 --port 3000
+```
+
+Em outro terminal, confirme o contrato com `curl -fsS http://127.0.0.1:3000/openapi.json`. Para o mobile, registre a versão do APK, o dispositivo, os logs do Appium e o resultado da suíte. Nas execuções de API, relacione o JUnit da sessão ao SHA e ao log do serviço. O CI publica separadamente `banking-api-junit`, `banking-api-coverage`, `banking-api-performance` e `banking-api-mutation` quando as respectivas etapas os geram. Se o Quality Gate falhar, confira o job que executa o pytest e identifique se a falha ocorreu ao subir os serviços, executar os testes ou validar evidências.
+
+## Rede do Codex e resposta a incidentes
+
+No ambiente Codex, acessos públicos do laboratório de IA apresentaram `EAI_AGAIN` e HTTP 403 no CONNECT do proxy. Esses sinais descrevem uma limitação de rede observada naquele fluxo. Para diagnosticar este projeto, identifique o destino real da falha: registro Docker, distribuição Gradle, dependência Python ou serviço do laboratório. Na etapa de pull, confira o log do daemon. Para Postgres e Kafka, teste prontidão e conectividade a partir do processo que falhou. Quando os serviços responderem, examine o status HTTP da API, o erro de banco ou o estado da outbox.
+
+Em incidente de transferência, registre SHA, horário, identificador da operação e impacto. Preserve os logs redigidos e confirme se o comprovante foi persistido antes de qualquer retentativa. Se o comprovante existir, investigue o estado do evento correspondente seguindo o procedimento da outbox. Após a recuperação, confirme o estado da transferência e do evento e verifique novamente a suíte afetada. Em rollback, teste a versão anterior contra uma cópia restaurada do banco e verifique a compatibilidade do schema antes de apontar a aplicação para dados persistidos.
+
+Para validar a configuração do Appium sem abrir uma sessão Android, instale `python -m pip install -r qa_mobile/requirements.txt` no ambiente de teste e rode `python -m pytest qa_mobile/unit -q`. A execução da interface requer também `adb`, um dispositivo ou emulador e o servidor Appium com o driver UiAutomator2.
