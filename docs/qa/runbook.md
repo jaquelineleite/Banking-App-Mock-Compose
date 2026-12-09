@@ -42,3 +42,20 @@ No ambiente Codex, acessos públicos do laboratório de IA apresentaram `EAI_AGA
 Em incidente de transferência, registre SHA, horário, identificador da operação e impacto. Preserve os logs redigidos e confirme se o comprovante foi persistido antes de qualquer retentativa. Se o comprovante existir, investigue o estado do evento correspondente seguindo o procedimento da outbox. Após a recuperação, confirme o estado da transferência e do evento e verifique novamente a suíte afetada. Em rollback, teste a versão anterior contra uma cópia restaurada do banco e verifique a compatibilidade do schema antes de apontar a aplicação para dados persistidos.
 
 Para validar a configuração do Appium sem abrir uma sessão Android, instale `python -m pip install -r qa_mobile/requirements.txt` no ambiente de teste e rode `python -m pytest qa_mobile/unit -q`. A execução da interface requer também `adb`, um dispositivo ou emulador e o servidor Appium com o driver UiAutomator2.
+
+## Operar o modo OIDC
+
+Siga o [guia da API](../../banking_api/README.md#oauth-20-e-openid-connect-com-keycloak)
+para iniciar o Keycloak e configurar as contas fictícias. Consulte
+`docker compose -f banking_api/keycloak/compose.yml logs --tail 80 keycloak`
+na mesma sessão que definiu a senha efêmera. Confira o emissor anunciado no
+documento de descoberta e o acesso ao JWKS pelo processo da API.
+
+Em `401`, verifique emissor, audiência, validade, tipo do token e vínculo
+do titular. Em `403`, confira o escopo emitido. Em `503` com
+`provedor_identidade_indisponivel`, verifique a conectividade ao JWKS.
+Registre SHA, horário, rota e código retornado. Remova tokens e senhas
+dos logs e relatórios. Após recuperar o serviço, obtenha um novo token e
+repita a consulta da conta própria e as verificações de escopo e titular.
+Para reverter a configuração no laboratório, reinicie o processo no modo
+anterior autorizado. As migrações de dados da API permanecem as mesmas.

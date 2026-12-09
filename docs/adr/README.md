@@ -49,3 +49,22 @@ Estado registrado na base `0e259d2`. As alternativas são opções de desenho av
 **Consequências e riscos.** O CI cobre as integrações da API no ambiente configurado. Desempenho depende da infraestrutura do runner. A validação da interface Android e do TalkBack tem evidências próprias.
 
 **Evidências.** [Workflow](../../.github/workflows/banking-api-tests.yml) e [auditoria](../qa/auditoria-final.md).
+
+## ADR 05 — OAuth 2.0 e vínculo de titular
+
+**Contexto.** O ADR de tokens estáticos descreve o modo original de
+laboratório. O P0-08 acrescenta um modo OIDC para verificar a emissão
+e a validação de access tokens sem substituir os contratos dos demais testes.
+
+**Decisão.** Usar Keycloak com Authorization Code e PKCE S256. A API valida
+RS256 com JWKS do emissor configurado, audiência, expiração e tipo do token.
+O `sub` é mapeado a uma conta por configuração da API. Cada operação exige
+seu escopo e a regra de titular continua nas rotas. Os modos de autenticação
+são selecionados na inicialização.
+
+**Consequências.** O primeiro acesso depende da disponibilidade do JWKS.
+As chaves são armazenadas temporariamente em cache. O modo de laboratório
+continua disponível para a regressão existente. O realm local é descartável
+e a API valida tokens localmente até a expiração. Consulte o
+[guia de operação](../../banking_api/README.md#oauth-20-e-openid-connect-com-keycloak)
+e os [testes com JWKS simulado](../../banking_api/tests/test_oidc.py).

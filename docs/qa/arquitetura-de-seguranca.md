@@ -1,13 +1,13 @@
 # Arquitetura de segurança do Banking App
 
-Base auditada: `8851dfb` da `master`. O escopo inclui o app Android e a API de laboratório, com contas e dados fictícios.
+A base original auditada foi `8851dfb`. O P0-08 acrescenta autenticação OIDC à API de laboratório. O escopo inclui o app Android e contas e dados fictícios.
 
 ## Fronteiras e controles implementados
 
 | Componente | Controle e evidência |
 |---|---|
 | Android | Os repositórios de login, cadastro e OTP são simulados. O bloqueio local utiliza PIN e oferece integração biométrica quando disponível. As preferências protegidas usam `EncryptedSharedPreferences`. [Módulo de dados](../../app/src/main/java/by/alexandr7035/banking/core/di/data/DataModule.kt) · [Bloqueio local](../../app/src/main/java/by/alexandr7035/banking/data/app_lock/AppLockRepositoryImpl.kt) |
-| API FastAPI | O servidor associa dois tokens Bearer estáticos a duas contas fictícias. A inicialização exige valores distintos e com formato válido. A comparação usa `compare_digest`. Credenciais ausentes ou inválidas recebem `401` com desafio Bearer. [Implementação](../../banking_api/main.py) |
+| API FastAPI | No modo `lab`, o servidor associa dois tokens Bearer estáticos a duas contas fictícias. A inicialização exige valores distintos e com formato válido. A comparação usa `compare_digest`. Credenciais ausentes ou inválidas recebem `401` com desafio Bearer. No modo `oidc`, a API verifica JWT RS256, emissor, audiência e expiração e resolve o titular pelo `sub`. [Implementação](../../banking_api/auth.py) |
 | Segregação de contas | A listagem retorna a conta autenticada. A consulta de outra conta recebe `404`. Numa transferência, a identidade autenticada deve corresponder à origem. O destino pode ser outra conta válida. O contrato rejeita propriedades extras na entrada. [Rotas e modelos](../../banking_api/main.py) · [Teste de segregação](../../banking_api/tests/test_autorizacao_de_contas.py) |
 | PostgreSQL | A operação de transferência mantém débito, crédito e comprovante na mesma transação. A chave de idempotência é opcional e tem escopo por conta de origem. A API retorna erro genérico quando o armazenamento falha. [Persistência](../../banking_api/database.py) · [API](../../banking_api/main.py) |
 | Kafka e outbox | Com o broker configurado, o registro de publicação é gravado na mesma transação da transferência. O evento contém ID, conta de origem, valor e moeda. A publicação pode repetir e exige deduplicação do efeito no consumidor. [Despacho](../../banking_api/outbox.py) · [Contrato](../../banking_api/contratos/transferencia.confirmada.v1.json) |
@@ -25,7 +25,7 @@ O bloqueio do Android protege a sessão local do demonstrador. A identidade da A
 
 | Risco ou limitação | Estado na base auditada | Melhoria futura |
 |---|---|---|
-| Ciclo de vida de credenciais | Tokens estáticos. Emissão, expiração automática, revogação e escopos OAuth 2.0 não fazem parte da implementação da `master` revisada. | Integrar um provedor de identidade. Definir validação de emissor, audiência, validade e escopos. Manter a autorização por titular nas rotas. |
+| Ciclo de vida de credenciais | O Keycloak emite tokens com validade curta e escopos. A API valida localmente esses tokens até a expiração. O modo `lab` mantém tokens estáticos. | Definir políticas de concessão por perfil, revogação e provisionamento de identidades para produção. |
 | Exposição de serviços e consumo de recursos | O ambiente é de laboratório. Os limites do modelo de entrada cobrem valor e comprimento de campos. Rate limiting, limite total de corpo e configuração de TLS de produção ficam fora das evidências atuais. | Definir controles de borda e testar seus limites em ambiente isolado. |
 | Segurança de infraestrutura e dados | Os testes exercitam o comportamento da aplicação. As evidências atuais não demonstram isolamento de uma implantação real, segregação de papéis PostgreSQL nem controles de acesso do broker. | Revisar permissões de serviço, política de logs, configuração de rede e retenção antes de implantar. |
 | Segurança mobile | PIN, biometria e preferências protegidas são controles locais de laboratório. A inspeção do APK release e a avaliação de segurança do dispositivo ficaram fora desta entrega. | Verificar o artefato de release, a presença de mocks e o comportamento dos controles no dispositivo. |

@@ -343,3 +343,51 @@ ver também as transições bem-sucedidas da API, habilite logs INFO:
 ```powershell
 & $python -c "import logging, uvicorn; logging.basicConfig(level=logging.INFO); uvicorn.run('banking_api.main:create_app', factory=True, host='127.0.0.1', port=8000)"
 ```
+
+## OAuth 2.0 e OpenID Connect com Keycloak
+
+O modo padrão `lab` preserva os tokens estáticos de laboratório. Em `oidc`,
+a API aceita apenas access tokens do Keycloak. Use este procedimento em
+Bash com o PostgreSQL de laboratório preparado conforme acima.
+
+1. Gere uma senha efêmera para o administrador e inicie o realm local.
+
+   ```bash
+   export BANKING_KEYCLOAK_ADMIN_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+   docker compose -f banking_api/keycloak/compose.yml up -d --build
+   curl -fsS http://127.0.0.1:8180/realms/banking/.well-known/openid-configuration
+   ```
+
+2. Em `http://127.0.0.1:8180/admin/`, entre como `banking-admin`. No
+   realm `banking`, crie dois usuários fictícios com nome, sobrenome, e-mail e senha locais e copie
+   o ID de cada usuário. Esses IDs são os valores de `sub` do cliente
+   configurado. Mantenha as senhas fora do Git e dos relatórios.
+3. No shell da API, configure o emissor, a audiência e o vínculo de
+   titulares. Substitua os marcadores pelos IDs copiados.
+
+   ```bash
+   export BANKING_AUTH_MODE=oidc
+   export BANKING_OIDC_ISSUER=http://127.0.0.1:8180/realms/banking
+   export BANKING_OIDC_AUDIENCE=banking-api
+   export BANKING_OIDC_SUBJECT_ACCOUNTS='{"ID-DO-PRIMEIRO-USUARIO":"conta-a","ID-DO-SEGUNDO-USUARIO":"conta-b"}'
+   python -m uvicorn banking_api.main:create_app --factory --host 127.0.0.1 --port 3000
+   ```
+
+4. Abra `http://127.0.0.1:3000/docs` e selecione **Authorize** com o
+   client ID `banking-swagger`, sem client secret. Selecione os escopos
+   para a operação desejada, incluindo `openid` para o fluxo OIDC, e entre com o usuário fictício. O cliente
+   público usa Authorization Code com PKCE S256. O fluxo de credenciais
+   diretas fica desativado para o cliente da aplicação.
+5. Com `contas:ler`, consulte `/contas` e verifique que a lista contém
+   a conta vinculada. Uma tentativa de transferência com apenas esse
+   escopo recebe `403`. Com `transferencias:criar`, a origem deve ser a
+   conta vinculada. A API responde `404` para outra origem ou para a
+   consulta de conta alheia com o escopo de leitura.
+
+O realm oferece ambos os escopos ao cliente de laboratório. A escolha
+limita as operações do token emitido e o vínculo de titular continua
+obrigatório. Políticas de concessão por perfil, revogação imediata,
+gestão de sessões, migração do app Android e infraestrutura de produção
+ficam fora deste fluxo. O Keycloak roda em modo de desenvolvimento,
+com portas locais, banco efêmero e HTTP em loopback. Para outros emissores
+a configuração exige HTTPS e endpoints no formato do Keycloak.

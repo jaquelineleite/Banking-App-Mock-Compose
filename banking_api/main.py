@@ -1,17 +1,13 @@
 import logging
-import os
-import re
-from hmac import compare_digest
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request, Security
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
-
+from banking_api.auth import CRIAR_TRANSFERENCIA, LER_CONTAS, configurar_autenticacao
 from banking_api.database import (
     ChaveIdempotenciaEmConflito,
     ContaNaoEncontrada,
@@ -56,17 +52,15 @@ CONTA_INDISPONIVEL = {404: {"model": Erro, "description": "Conta não encontrada
 
 
 def create_app() -> FastAPI:
-    tokens = {
-        "conta-a": os.environ.get("BANKING_LAB_TOKEN_A", ""),
-        "conta-b": os.environ.get("BANKING_LAB_TOKEN_B", ""),
-    }
-    if len(set(tokens.values())) != len(tokens) or any(
-        not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", token) for token in tokens.values()
-    ):
-        raise RuntimeError("Configure dois tokens distintos em BANKING_LAB_TOKEN_A e BANKING_LAB_TOKEN_B.")
-
+    conta_autenticada, oidc = configurar_autenticacao()
     app = FastAPI(title="API bancária de laboratório", version="0.1.0")
-    bearer = HTTPBearer(auto_error=False)
+    if oidc:
+        app.swagger_ui_init_oauth = {"usePkceWithAuthorizationCodeGrant": True}
+    autenticacao = NAO_AUTENTICADO | (
+        {403: {"model": Erro, "description": "Escopo insuficiente"}} if oidc else {}
+    )
+    escopos_leitura = [LER_CONTAS] if oidc else []
+    escopos_transferencia = [CRIAR_TRANSFERENCIA] if oidc else []
     banco = PostgreSQLBank(database_url())
     publicador = PublicadorTransferencias.configurar()
 
@@ -78,20 +72,8 @@ def create_app() -> FastAPI:
     async def conta_nao_encontrada(request: Request, error: ContaNaoEncontrada) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": "conta_nao_encontrada"})
 
-    def conta_autenticada(
-        credencial: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    ) -> str:
-        recebido = credencial.credentials.encode("utf-8") if credencial else b""
-        contas = [
-            conta for conta, token in tokens.items()
-            if compare_digest(recebido, token.encode("ascii"))
-        ]
-        if not contas:
-            raise HTTPException(401, "token_invalido", headers={"WWW-Authenticate": "Bearer"})
-        return contas[0]
-
-    @app.get("/contas", responses=NAO_AUTENTICADO | BANCO_INDISPONIVEL, summary="Listar contas próprias")
-    def listar_contas(conta: Annotated[str, Depends(conta_autenticada)]) -> list[Conta]:
+    @app.get("/contas", responses=autenticacao | BANCO_INDISPONIVEL, summary="Listar contas próprias")
+    def listar_contas(conta: Annotated[str, Security(conta_autenticada, scopes=escopos_leitura)]) -> list[Conta]:
         try:
             return [Conta(id=conta, saldo_centavos=banco.saldo(conta))]
         except ContaNaoEncontrada:
@@ -99,11 +81,11 @@ def create_app() -> FastAPI:
 
     @app.get(
         "/contas/{conta_id}",
-        responses=NAO_AUTENTICADO | CONTA_INDISPONIVEL | BANCO_INDISPONIVEL,
+        responses=autenticacao | CONTA_INDISPONIVEL | BANCO_INDISPONIVEL,
         summary="Consultar conta própria",
     )
     def consultar_conta(
-        conta_id: str, conta: Annotated[str, Depends(conta_autenticada)]
+        conta_id: str, conta: Annotated[str, Security(conta_autenticada, scopes=escopos_leitura)]
     ) -> Conta:
         if conta_id != conta:
             raise HTTPException(404, "conta_nao_encontrada")
@@ -112,14 +94,14 @@ def create_app() -> FastAPI:
     @app.post(
         "/transferencias",
         status_code=201,
-        responses=NAO_AUTENTICADO | CONTA_INDISPONIVEL | BANCO_INDISPONIVEL | {
+        responses=autenticacao | CONTA_INDISPONIVEL | BANCO_INDISPONIVEL | {
             409: {"model": Erro, "description": "Saldo insuficiente, mesma conta ou chave em conflito"}
         },
         summary="Transferir saldo entre contas de laboratório",
     )
     def transferir(
         solicitacao: SolicitacaoTransferencia,
-        conta: Annotated[str, Depends(conta_autenticada)],
+        conta: Annotated[str, Security(conta_autenticada, scopes=escopos_transferencia)],
         chave: Annotated[
             str | None,
             Header(
