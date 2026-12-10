@@ -31,3 +31,14 @@ Implementada indica que existe código, teste ou artefato para o recorte descrit
 ## Revisão da matriz
 
 Ao alterar uma suíte, workflow ou fronteira do produto, revise o estado e o escopo da linha correspondente. Use a execução do GitHub Actions para comprovar resultados e registre separadamente verificações que exigem dispositivo, provedor externo ou ambiente de produção.
+
+### Complemento P0-08 no Banking
+
+O modo OIDC acrescenta testes de assinatura, emissor, audiência, expiração,
+tipo de token, escopos e titularidade. Os testes usam JWTs de laboratório, um
+endpoint JWKS simulado e PostgreSQL no cenário de contas e transferências.
+O workflow bancário inclui esses testes no JUnit da API. A execução com
+Keycloak real tem procedimento próprio no guia da API.
+[Testes OIDC](../../banking_api/tests/test_oidc.py) ·
+[Workflow](../../.github/workflows/banking-api-tests.yml) ·
+[Guia da API](../../banking_api/README.md#oauth-20-e-openid-connect-com-keycloak).

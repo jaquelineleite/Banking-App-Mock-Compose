@@ -1,0 +1,10 @@
+services:
+  keycloak:
+    build: .
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:8180
+      KC_BOOTSTRAP_ADMIN_USERNAME: banking-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${BANKING_KEYCLOAK_ADMIN_PASSWORD:?Defina a senha efêmera do administrador}
+    ports:
+      - "127.0.0.1:8180:8080"
